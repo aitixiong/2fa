@@ -2,6 +2,12 @@
  * 简体中文语言包 (Simplified Chinese)
  */
 export const zhCN = {
+	dialogDiscardTitle: '放弃未保存的内容？',
+	dialogDiscardMessage: '还有未保存的内容。关闭后这些内容将丢失。',
+	dialogDiscard: '放弃并关闭',
+	dialogKeepEditing: '继续编辑',
+	dialogSavePendingTitle: '保存结果尚未确认',
+	dialogSavePendingMessage: '关闭不会撤销已提交的保存，其他未保存内容将被放弃。仍要关闭吗？',
 	// 通用
 	ok: '确定',
 	cancel: '取消',
@@ -36,6 +42,9 @@ export const zhCN = {
 	viewModeLabel: '显示方式',
 	viewModeGrouped: '智能聚合',
 	viewModeFlat: '全部平铺',
+	defaultViewModeTitle: '默认显示方式',
+	defaultViewModeRemember: '记住上次选择',
+	defaultViewModeDesc: '选择刷新或重新打开时的显示方式。右上角可临时切换，设置仅保存在当前浏览器。',
 	groupSortLabel: '聚合分组',
 	groupSortNameAsc: '名称 A-Z',
 	groupSortNameDesc: '名称 Z-A',
@@ -98,6 +107,7 @@ export const zhCN = {
 	secretTypeLabel: '类型',
 	secretTypeTotp: 'TOTP (时间基准)',
 	secretTypeHotp: 'HOTP (计数器基准)',
+	secretTypeSteam: 'Steam Guard (5位字符)',
 	secretAlgorithmLabel: '算法',
 	secretDigitsLabel: '位数',
 	digitsSix: '6位 (默认)',
@@ -109,6 +119,7 @@ export const zhCN = {
 	secretCounterPlaceholder: '从 0 开始递增',
 	secretAdvancedHelp: '大多数2FA应用使用默认设置：TOTP、6位、30秒、SHA1算法',
 	secretAdvancedHotpHelp: 'HOTP使用计数器基准，每次生成后计数器自动递增',
+	secretAdvancedSteamHelp: 'Steam Guard 验证码固定为5位字符、30秒周期、SHA1算法',
 	deleteSecretTitle: '删除密钥',
 	deleteSecretConfirm: '确定要删除 "{name}" 吗？\n该操作无法撤销。',
 	btnSubmitAdd: '添加密钥',

@@ -1,6 +1,12 @@
 # 🔐 2FA
 
-Sistem pengelolaan kunci autentikasi dua faktor yang dibangun di atas Cloudflare Workers. Gratis untuk diterapkan, dengan akselerasi global dan dukungan PWA untuk penggunaan offline.
+Jalankan autentikator sendiri di Cloudflare Workers. Isi kode secara otomatis di browser dan lihat kode di ponsel saat offline.
+
+**[Terapkan sekali klik](https://deploy.workers.cloudflare.com/?url=https://github.com/wuzf/2fa) · [Demo](https://2fa-dev.wzf.workers.dev) · [Panduan](#guide) · [Coba tema secara online](https://2fa-themes.pages.dev/)**
+
+Kata sandi demo `2fa-Demo.` · Jangan masukkan kunci asli di situs demo.
+
+![Tampilan bawaan di desktop dan tema Cupertino gelap di ponsel](../images/overview.webp)
 
 ![Versi](https://img.shields.io/github/package-json/v/wuzf/2fa?label=version)
 ![Lisensi](https://img.shields.io/badge/license-MIT-green)
@@ -8,13 +14,31 @@ Sistem pengelolaan kunci autentikasi dua faktor yang dibangun di atas Cloudflare
 
 <!-- README_LANGUAGE_NAV_START -->
 
-[简体中文](../../README.md) · [繁體中文](../zh-TW/README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) ·
+[English](../../README.md) · [简体中文](../zh-CN/README.md) · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) ·
 [Deutsch](../de/README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Italiano](../it/README.md) ·
 [Русский](../ru/README.md) · [Türkçe](../tr/README.md) · **[Bahasa Indonesia](README.md)** · [Tiếng Việt](../vi/README.md) · [ไทย](../th/README.md)
 
 <!-- README_LANGUAGE_NAV_END -->
 
-**Fitur utama:** Pembuatan kode TOTP/HOTP otomatis · Tambahkan kunci dengan memindai kode QR, mengenali gambar, menempel tangkapan layar, atau menyeret dan melepas gambar · Penyimpanan terenkripsi AES-GCM 256-bit · Impor massal dari Google Authenticator, Aegis, 2FAS, Bitwarden, dan lainnya · Ekspor berbagai format (TXT/JSON/CSV/HTML/kode QR migrasi Google) · Pencadangan dan pemulihan otomatis · Sinkronisasi cadangan jarak jauh melalui WebDAV/S3/OneDrive/Google Drive · Pengaturan keamanan, sinkronisasi, dan preferensi · 15 bahasa di seluruh proyek (deteksi otomatis / pilihan manual) · Tema terang, gelap, atau mengikuti sistem · Antarmuka responsif yang terinspirasi Fluent 2
+<a name="community-themes"></a>
+
+## Tema
+
+|                                           [Cupertino](https://github.com/wuzf/2fa-theme-cupertino)                                            |                                          [Linear Slate](https://github.com/wuzf/2fa-theme-linear)                                          |                                             [Glassmorphism](https://github.com/wuzf/2fa-theme-glassmorphism)                                              |
+| :-------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Cupertino](https://raw.githubusercontent.com/wuzf/2fa-theme-cupertino/main/preview.webp)](https://2fa-themes.pages.dev/#cupertino-for-2fa) | [![Linear Slate](https://raw.githubusercontent.com/wuzf/2fa-theme-linear/main/preview.webp)](https://2fa-themes.pages.dev/#linear-for-2fa) | [![Glassmorphism](https://raw.githubusercontent.com/wuzf/2fa-theme-glassmorphism/main/preview.webp)](https://2fa-themes.pages.dev/#glassmorphism-for-2fa) |
+
+|                                         [Pixel](https://github.com/wuzf/2fa-theme-pixel)                                          |                                           [Neon Vault](https://github.com/wuzf/2fa-theme-cyberpunk)                                            |                                          [Sketch](https://github.com/wuzf/2fa-theme-sketch)                                          |
+| :-------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------: |
+| [![Pixel](https://raw.githubusercontent.com/wuzf/2fa-theme-pixel/main/preview.webp)](https://2fa-themes.pages.dev/#pixel-for-2fa) | [![Neon Vault](https://raw.githubusercontent.com/wuzf/2fa-theme-cyberpunk/main/preview.webp)](https://2fa-themes.pages.dev/#cyberpunk-for-2fa) | [![Sketch](https://raw.githubusercontent.com/wuzf/2fa-theme-sketch/main/preview.webp)](https://2fa-themes.pages.dev/#sketch-for-2fa) |
+
+Ini hanya sebagian tema komunitas; semua tema ada di [katalog tema komunitas](https://github.com/wuzf/2fa-theme-mytheme).
+
+## Fitur utama
+
+- Pembuatan kode TOTP/HOTP otomatis · Tambahkan kunci dengan memindai kode QR, mengenali gambar, menempel tangkapan layar, atau menyeret dan melepas gambar
+- Impor massal dari Google Authenticator, Aegis, 2FAS, Bitwarden, dan lainnya · Ekspor berbagai format (TXT/JSON/CSV/HTML/kode QR migrasi Google)
+- Pencadangan dan pemulihan otomatis · Sinkronisasi cadangan jarak jauh melalui WebDAV/S3/OneDrive/Google Drive
 
 Aplikasi web, ekstensi browser, penyiapan awal, halaman OTP publik, pesan API, dan dokumen cadangan mendukung bahasa Tionghoa Sederhana, Tionghoa Tradisional, Inggris, Jepang, Korea, Jerman, Prancis, Spanyol, Portugis (Brasil), Italia, Rusia, Turki, Indonesia, Vietnam, dan Thai. Antarmuka mengikuti bahasa browser atau pilihan manual, dengan bahasa Inggris sebagai bahasa pengganti jika bahasa browser tidak didukung. Cadangan CSV/HTML dapat diimpor lintas bahasa antarmuka.
 
@@ -33,10 +57,6 @@ Buka tautan pemasangan di browser yang sesuai. Setelah terpasang, masukkan URL i
 | ![Desktop](../images/screenshot-desktop.png) | ![Tablet](../images/screenshot-tablet.png) | ![Ponsel](../images/screenshot-mobile.png) |
 
 ## 🚀 Penerapan cepat
-
-### Demo langsung
-
-Kunjungi situs demo (kata sandi `2fa-Demo.`): **[https://2fa-dev.wzf.workers.dev](https://2fa-dev.wzf.workers.dev)**
 
 ### Penerapan sekali klik (disarankan)
 
@@ -109,6 +129,8 @@ Alur kerja `Sync Upstream` dirancang agar selalu menyelesaikan pembaruan pada **
 
 > Jika Cloudflare tidak otomatis memulai penerapan ulang, buka halaman **Deployments** dan terapkan ulang commit terbaru dari repositori Anda saat ini — jangan menghapus dan memasang ulang.
 
+<a name="guide"></a>
+
 ## 📖 Panduan pengguna
 
 ### Menambahkan kunci
@@ -126,7 +148,7 @@ Klik tombol mengambang **➕** di kanan bawah:
 - **Salin kode**: Klik langsung digit kode
 - **Kelola kunci**: Klik **⋯** di kanan atas kartu → Lihat kode QR / Salin URI / Salin tautan halaman / Edit / Hapus
 - **Cari**: Cari nama layanan atau nama akun secara langsung di bilah pencarian atas
-- **Pengelompokan pintar**: Kelompokkan layanan terkait dan beberapa akun secara otomatis, dengan opsi untuk kembali ke daftar datar
+- **Pengelompokan pintar**: Kelompokkan layanan terkait dan beberapa akun secara otomatis, dengan opsi untuk kembali ke daftar datar; tampilan setelah menyegarkan dapat ditetapkan di Preferensi
 - **Urutkan**: Urutkan berdasarkan waktu penambahan atau nama
 - **Tema**: Tombol tindakan mengambang → **Pengaturan → Preferensi → Mode tema**, lalu pilih terang, gelap, atau mengikuti sistem
 
@@ -187,6 +209,16 @@ Klik tombol mengambang → **⚙️ Pengaturan**:
 - **Cadangan jarak jauh** — Konfigurasikan tujuan cadangan WebDAV/S3/OneDrive/Google Drive
 - **Keluar** — Hapus cookie sesi saat ini dan cache lokal dengan sekali klik; tetap bekerja secara lokal ketika server tidak dapat dijangkau
 
+### Tema
+
+Klik tombol mengambang → **⚙️ Pengaturan → Tampilan dan tema**:
+
+- **Ganti tema** — Pilih tema bawaan resmi atau tema komunitas, lihat pratinjaunya di sebelah kanan, lalu klik **Terapkan tampilan** untuk menggunakannya
+- **Impor tema** — Pasang ZIP tema buatan Anda sendiri, atau tambahkan katalog tema milik Anda
+- **Buat tema** — Gunakan v1 untuk mengubah warna dan tata letak saja (tanpa JavaScript); gunakan v2 untuk merancang seluruh antarmuka sendiri, dimulai dari [templat tema](https://github.com/wuzf/2fa-theme-template). Lihat [Tema kustom](../THEMES.md) (saat ini dalam bahasa Tionghoa)
+
+Jika tema membuat halaman tidak dapat digunakan, buka `https://domain-anda/?safeMode=1` untuk menonaktifkan tema sementara.
+
 ### Pasang sebagai aplikasi seluler (PWA)
 
 - **iOS**: Buka di Safari → Tombol Bagikan → Tambahkan ke Layar Utama
@@ -203,6 +235,8 @@ Setelah masuk ke instans 2FA dalam profil browser yang sama dan memberikan akses
 Lihat [panduan pemasangan dan penggunaan](../BROWSER_EXTENSION.md), [pemberitahuan privasi Chrome / Edge](../../extension/PRIVACY.md), dan [pemberitahuan privasi Firefox](../../extension/PRIVACY_FIREFOX.md) (saat ini dalam bahasa Tionghoa).
 
 ## 🔒 Keamanan
+
+[**Penyimpanan dan pemulihan data**](../../.github/SECURITY.md#storage-en)
 
 - **Kata sandi**: Hash dengan salt menggunakan PBKDF2-SHA256 (100.000 iterasi); JWT disimpan dalam cookie HttpOnly + Secure + SameSite=Strict
 - **Enkripsi data**: Jika `ENCRYPTION_KEY` dikonfigurasi, semua kunci rahasia, cadangan, dan kredensial WebDAV/S3/OneDrive/Google Drive dienkripsi dengan AES-GCM 256-bit; pastikan nilai kunci asli disimpan — data terenkripsi tidak dapat didekripsi jika kunci hilang
@@ -226,15 +260,17 @@ Halaman TOTP menampilkan kode saat ini dan kode berikutnya, keduanya dapat disal
 
 ## 📚 Dokumentasi lainnya
 
-| Dokumen                                          | Deskripsi                                                                  |
-| ------------------------------------------------ | -------------------------------------------------------------------------- |
-| [Panduan penerapan](../DEPLOYMENT.md)            | Penerapan manual, konfigurasi KV, Secrets                                  |
-| [Penyiapan drive cloud](../CLOUD_DRIVE_SETUP.md) | Langkah penyiapan OneDrive / Google Drive (bahasa Tionghoa)                |
-| [Referensi API](../API_REFERENCE.md)             | Dokumentasi lengkap endpoint API                                           |
-| [Arsitektur](../ARCHITECTURE.md)                 | Arsitektur sistem dan desain teknis                                        |
-| [Panduan pengembangan](../DEVELOPMENT.md)        | Pengembangan lokal, pengujian, gaya kode                                   |
-| [Panduan PWA](../PWA_GUIDE.md)                   | Pemasangan PWA dan fitur offline                                           |
-| [Ekstensi browser](../BROWSER_EXTENSION.md)      | Pemasangan, penggunaan, dan izin Chrome / Edge / Firefox (bahasa Tionghoa) |
+| Dokumen                                          | Deskripsi                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [Panduan penerapan](../DEPLOYMENT.md)            | Penerapan manual, konfigurasi KV, Secrets                                            |
+| [Penyiapan drive cloud](../CLOUD_DRIVE_SETUP.md) | Langkah penyiapan OneDrive / Google Drive (bahasa Tionghoa)                          |
+| [Referensi API](../API_REFERENCE.md)             | Dokumentasi lengkap endpoint API                                                     |
+| [Arsitektur](../ARCHITECTURE.md)                 | Arsitektur sistem dan desain teknis                                                  |
+| [Panduan pengembangan](../DEVELOPMENT.md)        | Pengembangan lokal, pengujian, gaya kode                                             |
+| [Panduan PWA](../PWA_GUIDE.md)                   | Pemasangan PWA dan fitur offline                                                     |
+| [Ekstensi browser](../BROWSER_EXTENSION.md)      | Pemasangan, penggunaan, dan izin Chrome / Edge / Firefox (bahasa Tionghoa)           |
+| [Tema kustom](../THEMES.md)                      | Pemasangan, penggantian, dan pembuatan tema (bahasa Tionghoa)                        |
+| [SDK tema](../THEME_APP_SDK.md)                  | Antarmuka, pengemasan, dan pemeriksaan untuk tema frontend lengkap (bahasa Tionghoa) |
 
 ## 🤝 Berkontribusi
 
@@ -256,7 +292,7 @@ Silakan kirim [Issue](https://github.com/wuzf/2fa/issues) dan [Pull Request](htt
 
 <div align="center">
 
-**Jika proyek ini membantu Anda, berikan ⭐**
+**Jika 2FA bermanfaat, beri proyek ini bintang di [GitHub](https://github.com/wuzf/2fa).**
 
 Dibuat dengan ❤️ oleh [wuzf](https://github.com/wuzf)
 

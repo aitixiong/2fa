@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+// Run with node scripts/deploy.js
 
 /**
  * 自动化部署脚本
@@ -26,7 +26,8 @@ import { readFileSync, rmSync, writeFileSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
-import { injectWorkerVersion } from './deploy-config.js';
+import { injectWorkerVersion, useBuiltRuntime } from './deploy-config.js';
+import { buildRuntime, writeRuntime } from './build-runtime.js';
 import { applyKvBinding, parseDeploymentArgs, parseNamespaceList, readWorkerNameOverride, resolveKvBinding } from './deploy-namespace.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -93,6 +94,10 @@ try {
 	}
 	console.log('');
 
+	const runtime = await buildRuntime({ rootDir: projectRoot });
+	const runtimeDir = join(projectRoot, '.wrangler', `runtime-deploy-${process.pid}`);
+	const runtimePath = join(runtimeDir, 'worker.js');
+	console.log(`   内容构建: ${runtime.buildId}`);
 	console.log('🚀 Step 3: 部署到 Cloudflare Workers...');
 	console.log(`   命令: npx wrangler deploy --config ${basename(deployConfigPath)} ${envArg}`.trim());
 	console.log('   （wrangler.toml 保持不变，修改后的配置只写入上述临时文件）');
@@ -100,6 +105,8 @@ try {
 
 	try {
 		// 写入放在 try 内：写入失败留下的半截文件同样会在 finally 中删除
+		writeRuntime(runtimePath, runtime.code);
+		modifiedConfig = useBuiltRuntime(modifiedConfig, `.wrangler/runtime-deploy-${process.pid}/worker.js`);
 		writeFileSync(deployConfigPath, modifiedConfig, 'utf-8');
 		execFileSync(process.execPath, [wranglerCli, 'deploy', '--config', deployConfigPath, ...(envName ? ['--env', envName] : [])], {
 			stdio: 'inherit',
@@ -125,6 +132,7 @@ try {
 	} finally {
 		console.log('🧹 Step 4: 删除临时部署配置...');
 		rmSync(deployConfigPath, { force: true });
+		rmSync(runtimeDir, { recursive: true, force: true });
 		console.log('   ✅ 已删除，wrangler.toml 未被修改');
 		console.log('');
 	}

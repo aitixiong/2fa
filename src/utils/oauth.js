@@ -7,12 +7,61 @@ import { SUPPORTED_LANGUAGES, normalizeLanguage } from '../shared/languages.js';
 import { encryptData } from './encryption.js';
 import { createHtmlResponse } from './response.js';
 import { dialogIcon } from '../ui/dialogIcons.js';
+import { isAppearanceSafeMode } from '../ui/publicAppearance.js';
 import { getStandaloneHead, getStandaloneI18nScript, getStandaloneLanguageSelect, getStandaloneText } from '../ui/standalone.js';
 import { getRequestLanguage, translateServerMessage } from './i18n.js';
 
 const OAUTH_STATE_PREFIX = 'oauth_state_';
 const OAUTH_STATE_TTL_SECONDS = 10 * 60;
 const OAUTH_STATE_VERSION = 'v1';
+const OAUTH_FETCH_TIMEOUT_MS = 15000;
+const oauthConfigMutationChains = new WeakMap();
+
+/**
+ * Fetch wrapper with AbortController timeout for upstream OAuth/cloud-drive calls.
+ */
+export async function fetchWithTimeout(url, options = {}, timeoutMs = OAUTH_FETCH_TIMEOUT_MS) {
+	const controller = new AbortController();
+	const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+	try {
+		return await fetch(url, {
+			...options,
+			signal: options.signal || controller.signal,
+		});
+	} finally {
+		clearTimeout(timeoutId);
+	}
+}
+
+/**
+ * Serialize read-modify-write config updates per KV namespace + config key
+ * so concurrent OAuth token refreshes do not overwrite each other.
+ */
+export async function runOAuthConfigMutation(env, key, task) {
+	const kv = env?.SECRETS_KV;
+	if (!kv || typeof kv !== 'object') {
+		return task();
+	}
+	let chainsByKey = oauthConfigMutationChains.get(kv);
+	if (!chainsByKey) {
+		chainsByKey = new Map();
+		oauthConfigMutationChains.set(kv, chainsByKey);
+	}
+	const previous = chainsByKey.get(key) || Promise.resolve();
+	const current = previous.then(task, task);
+	const settled = current.then(
+		() => undefined,
+		() => undefined,
+	);
+	chainsByKey.set(key, settled);
+	try {
+		return await current;
+	} finally {
+		if (chainsByKey.get(key) === settled) {
+			chainsByKey.delete(key);
+		}
+	}
+}
 
 /**
  * Create and persist a one-time OAuth state token.
@@ -224,7 +273,10 @@ export function extractOAuthProviderError(data, fallbackMessage, translateError)
  * @param {Object} payload - callback result
  * @returns {Response} HTML response
  */
-export function createOAuthPopupResponse(request, payload) {
+export function createOAuthPopupResponse(request, payload, themeAppearance = null) {
+	if (isAppearanceSafeMode(request)) {
+		themeAppearance = null;
+	}
 	const { appOrigin, language: requestedLanguage, messageParts, ...messageData } = payload || {};
 	const language = requestedLanguage ? normalizeLanguage(requestedLanguage) || 'en' : getRequestLanguage(request, 'en');
 	const t = (key) => getStandaloneText(language, key);
@@ -273,7 +325,10 @@ export function createOAuthPopupResponse(request, payload) {
     .oauth-result .page-icon { justify-content: center; color: var(--page-${appearance.color}); }
     .oauth-result .page-description { overflow-wrap: anywhere; }
     .oauth-result .page-actions { justify-content: center; }
+    .oauth-brand {display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--page-muted);text-decoration:none;font-weight:600;}
   `,
+		themeAppearance,
+		{ brandOnly: true },
 	)}
 </head>
 <body>

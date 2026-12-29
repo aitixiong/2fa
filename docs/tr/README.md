@@ -1,6 +1,12 @@
 # 🔐 2FA
 
-Cloudflare Workers üzerinde çalışan bir iki faktörlü kimlik doğrulama anahtarı yönetim sistemi. Ücretsiz dağıtım, dünya genelinde hızlandırılmış erişim ve PWA ile çevrimdışı kullanım desteği sunar.
+Kimlik doğrulama uygulamanızı kendi Cloudflare Workers hesabınızda barındırın. Kodları tarayıcıda otomatik doldurun ve telefonunuzda çevrimdışıyken de görüntüleyin.
+
+**[Tek tıkla dağıt](https://deploy.workers.cloudflare.com/?url=https://github.com/wuzf/2fa) · [Canlı demo](https://2fa-dev.wzf.workers.dev) · [Kılavuz](#guide) · [Temaları çevrimiçi dene](https://2fa-themes.pages.dev/)**
+
+Demo parolası `2fa-Demo.` · Demo sitesine gerçek gizli anahtarlarınızı girmeyin.
+
+![Masaüstünde varsayılan görünüm ve telefonda koyu Cupertino teması](../images/overview.webp)
 
 ![Sürüm](https://img.shields.io/github/package-json/v/wuzf/2fa?label=version)
 ![Lisans](https://img.shields.io/badge/license-MIT-green)
@@ -8,13 +14,31 @@ Cloudflare Workers üzerinde çalışan bir iki faktörlü kimlik doğrulama ana
 
 <!-- README_LANGUAGE_NAV_START -->
 
-[简体中文](../../README.md) · [繁體中文](../zh-TW/README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) ·
+[English](../../README.md) · [简体中文](../zh-CN/README.md) · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) ·
 [Deutsch](../de/README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Italiano](../it/README.md) ·
 [Русский](../ru/README.md) · **[Türkçe](README.md)** · [Bahasa Indonesia](../id/README.md) · [Tiếng Việt](../vi/README.md) · [ไทย](../th/README.md)
 
 <!-- README_LANGUAGE_NAV_END -->
 
-**Temel özellikler:** Otomatik TOTP/HOTP kodu üretimi · QR kod tarama, görsel tanıma, ekran görüntüsü yapıştırma ve görsel sürükleyip bırakarak anahtar ekleme · AES-GCM 256 bit şifreli depolama · Google Authenticator, Aegis, 2FAS, Bitwarden ve diğer uygulamalardan toplu içe aktarma · Birden fazla biçimde dışa aktarma (TXT/JSON/CSV/HTML/Google taşıma QR kodları) · Otomatik yedekleme ve geri yükleme · WebDAV/S3/OneDrive/Google Drive ile uzak yedek senkronizasyonu · Güvenlik, senkronizasyon ve tercih ayarları · Proje genelinde 15 dil (otomatik algılama / elle seçim) · Açık, koyu ve sistem temasını izleyen modlar · Fluent 2'den esinlenen, farklı ekranlara uyumlu arayüz
+<a name="community-themes"></a>
+
+## Temalar
+
+|                                           [Cupertino](https://github.com/wuzf/2fa-theme-cupertino)                                            |                                          [Linear Slate](https://github.com/wuzf/2fa-theme-linear)                                          |                                             [Glassmorphism](https://github.com/wuzf/2fa-theme-glassmorphism)                                              |
+| :-------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Cupertino](https://raw.githubusercontent.com/wuzf/2fa-theme-cupertino/main/preview.webp)](https://2fa-themes.pages.dev/#cupertino-for-2fa) | [![Linear Slate](https://raw.githubusercontent.com/wuzf/2fa-theme-linear/main/preview.webp)](https://2fa-themes.pages.dev/#linear-for-2fa) | [![Glassmorphism](https://raw.githubusercontent.com/wuzf/2fa-theme-glassmorphism/main/preview.webp)](https://2fa-themes.pages.dev/#glassmorphism-for-2fa) |
+
+|                                         [Pixel](https://github.com/wuzf/2fa-theme-pixel)                                          |                                           [Neon Vault](https://github.com/wuzf/2fa-theme-cyberpunk)                                            |                                          [Sketch](https://github.com/wuzf/2fa-theme-sketch)                                          |
+| :-------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------: |
+| [![Pixel](https://raw.githubusercontent.com/wuzf/2fa-theme-pixel/main/preview.webp)](https://2fa-themes.pages.dev/#pixel-for-2fa) | [![Neon Vault](https://raw.githubusercontent.com/wuzf/2fa-theme-cyberpunk/main/preview.webp)](https://2fa-themes.pages.dev/#cyberpunk-for-2fa) | [![Sketch](https://raw.githubusercontent.com/wuzf/2fa-theme-sketch/main/preview.webp)](https://2fa-themes.pages.dev/#sketch-for-2fa) |
+
+Bunlar topluluk temalarından yalnızca birkaçı; tümünü [topluluk tema kataloğunda](https://github.com/wuzf/2fa-theme-mytheme) bulabilirsiniz.
+
+## Temel özellikler
+
+- Otomatik TOTP/HOTP kodu üretimi · QR kod tarama, görsel tanıma, ekran görüntüsü yapıştırma ve görsel sürükleyip bırakarak anahtar ekleme
+- Google Authenticator, Aegis, 2FAS, Bitwarden ve diğer uygulamalardan toplu içe aktarma · Birden fazla biçimde dışa aktarma (TXT/JSON/CSV/HTML/Google taşıma QR kodları)
+- Otomatik yedekleme ve geri yükleme · WebDAV/S3/OneDrive/Google Drive ile uzak yedek senkronizasyonu
 
 Web uygulaması, tarayıcı eklentileri, ilk kurulum, herkese açık OTP sayfaları, API iletileri ve yedek belgeleri; Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Korece, Almanca, Fransızca, İspanyolca, Portekizce (Brezilya), İtalyanca, Rusça, Türkçe, Endonezce, Vietnamca ve Taycayı destekler. Arayüzler tarayıcının dilini veya elle yapılan seçimi izler; desteklenmeyen tarayıcı dillerinde İngilizce kullanılır. CSV/HTML yedekleri farklı arayüz dilleri arasında içe aktarılabilir.
 
@@ -33,10 +57,6 @@ Yükleme bağlantısını ilgili tarayıcıda açın. Yükledikten sonra eklenti
 | ![Masaüstü](../images/screenshot-desktop.png) | ![Tablet](../images/screenshot-tablet.png) | ![Mobil](../images/screenshot-mobile.png) |
 
 ## 🚀 Hızlı dağıtım
-
-### Canlı demo
-
-Demo sitesini ziyaret edin (parola: `2fa-Demo.`): **[https://2fa-dev.wzf.workers.dev](https://2fa-dev.wzf.workers.dev)**
 
 ### Tek tıkla dağıtım (önerilen)
 
@@ -109,6 +129,8 @@ Bu yöntem mevcut Workers, KV bağlamaları veya Secrets üzerinde değişiklik 
 
 > Cloudflare yeniden dağıtımı otomatik başlatmazsa **Deployments** sayfasına gidin ve mevcut deponuzun en son commit'ini yeniden dağıtın; silip yeniden kurmayın.
 
+<a name="guide"></a>
+
 ## 📖 Kullanım kılavuzu
 
 ### Anahtar ekleme
@@ -126,7 +148,7 @@ Sağ alt köşedeki **➕** kayan düğmeye tıklayın:
 - **Kodu kopyala**: Doğrudan kodun rakamlarına tıklayın
 - **Anahtarları yönet**: Kartın sağ üstündeki **⋯** simgesine tıklayın → QR kodu görüntüle / URI'yi kopyala / Sayfa bağlantısını kopyala / Düzenle / Sil
 - **Ara**: Üstteki arama çubuğunda hizmet veya hesap adına göre anlık arama yapın
-- **Akıllı gruplama**: İlgili hizmetler ve birden fazla hesap otomatik gruplanır; düz liste görünümüne dönme seçeneği vardır
+- **Akıllı gruplama**: İlgili hizmetler ve birden fazla hesap otomatik gruplanır; düz liste görünümüne dönme seçeneği vardır. Yenilemeden sonraki görünüm Tercihler'den sabitlenebilir
 - **Sırala**: Eklenme zamanına veya ada göre sıralayın
 - **Tema**: Kayan işlem düğmesi → **Ayarlar → Tercihler → Tema modu**, ardından açık, koyu veya sistemi izle seçeneğini belirleyin
 
@@ -187,6 +209,16 @@ Kayan düğmeye → **⚙️ Ayarlar** seçeneğine tıklayın:
 - **Uzak yedekleme** — WebDAV/S3/OneDrive/Google Drive yedek hedeflerini yapılandırın
 - **Çıkış yap** — Geçerli oturum çerezini ve yerel önbelleği tek tıkla temizler; sunucuya ulaşılamadığında da yerel olarak çalışır
 
+### Temalar
+
+Kayan düğmeye → **⚙️ Ayarlar → Görünüm ve temalar** seçeneğine tıklayın:
+
+- **Temayı değiştir** — Resmi varsayılan temayı veya bir topluluk temasını seçin, sağ tarafta önizleyin ve kullanmak için **Görünümü uygula** düğmesine tıklayın
+- **Tema içe aktar** — Kendi hazırladığınız tema ZIP dosyasını yükleyin veya kendi tema kataloğunuzu ekleyin
+- **Tema oluştur** — Yalnızca renkleri ve düzeni değiştirmek için v1'i (JavaScript gerekmez), arayüzün tamamını kendiniz tasarlamak için v2'yi kullanın; [tema şablonundan](https://github.com/wuzf/2fa-theme-template) başlayın. Ayrıntılar için [Özel temalar](../THEMES.md) belgesine bakın (şu anda Çince)
+
+Bir tema sayfayı kullanılamaz duruma getirirse temaları geçici olarak devre dışı bırakmak için `https://alan-adınız/?safeMode=1` adresini açın.
+
 ### Mobil uygulama olarak yükleme (PWA)
 
 - **iOS**: Safari'de açın → Paylaş düğmesi → Ana Ekrana Ekle
@@ -203,6 +235,8 @@ Aynı tarayıcı profilinde 2FA kurulumuna giriş yaptıktan ve kurulum erişimi
 [Yükleme ve kullanım kılavuzuna](../BROWSER_EXTENSION.md), [Chrome / Edge gizlilik bildirimine](../../extension/PRIVACY.md) ve [Firefox gizlilik bildirimine](../../extension/PRIVACY_FIREFOX.md) bakın (şu anda Çince).
 
 ## 🔒 Güvenlik
+
+[**Veri depolama ve kurtarma**](../../.github/SECURITY.md#storage-en)
 
 - **Parola**: PBKDF2-SHA256 (100.000 yineleme) ile tuzlanmış özet; JWT, HttpOnly + Secure + SameSite=Strict çerezlerinde saklanır
 - **Veri şifreleme**: `ENCRYPTION_KEY` yapılandırıldığında tüm gizli anahtarlar, yedekler ve WebDAV/S3/OneDrive/Google Drive kimlik bilgileri AES-GCM 256 bit ile şifrelenir; özgün anahtarı mutlaka saklayın — kaybedilirse şifreli veriler çözülemez
@@ -226,15 +260,17 @@ TOTP sayfaları hem geçerli hem de sonraki kodu gösterir; her ikisi de kopyala
 
 ## 📚 Diğer belgeler
 
-| Belge                                              | Açıklama                                                     |
-| -------------------------------------------------- | ------------------------------------------------------------ |
-| [Dağıtım kılavuzu](../DEPLOYMENT.md)               | Elle dağıtım, KV yapılandırması, Secrets                     |
-| [Bulut sürücüsü kurulumu](../CLOUD_DRIVE_SETUP.md) | OneDrive / Google Drive kurulum adımları (Çince)             |
-| [API başvuru belgesi](../API_REFERENCE.md)         | Tüm API uç noktalarının belgeleri                            |
-| [Mimari](../ARCHITECTURE.md)                       | Sistem mimarisi ve teknik tasarım                            |
-| [Geliştirme kılavuzu](../DEVELOPMENT.md)           | Yerel geliştirme, testler, kod biçemi                        |
-| [PWA kılavuzu](../PWA_GUIDE.md)                    | PWA kurulumu ve çevrimdışı özellikler                        |
-| [Tarayıcı eklentisi](../BROWSER_EXTENSION.md)      | Chrome / Edge / Firefox yükleme, kullanım ve izinler (Çince) |
+| Belge                                              | Açıklama                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------- |
+| [Dağıtım kılavuzu](../DEPLOYMENT.md)               | Elle dağıtım, KV yapılandırması, Secrets                            |
+| [Bulut sürücüsü kurulumu](../CLOUD_DRIVE_SETUP.md) | OneDrive / Google Drive kurulum adımları (Çince)                    |
+| [API başvuru belgesi](../API_REFERENCE.md)         | Tüm API uç noktalarının belgeleri                                   |
+| [Mimari](../ARCHITECTURE.md)                       | Sistem mimarisi ve teknik tasarım                                   |
+| [Geliştirme kılavuzu](../DEVELOPMENT.md)           | Yerel geliştirme, testler, kod biçemi                               |
+| [PWA kılavuzu](../PWA_GUIDE.md)                    | PWA kurulumu ve çevrimdışı özellikler                               |
+| [Tarayıcı eklentisi](../BROWSER_EXTENSION.md)      | Chrome / Edge / Firefox yükleme, kullanım ve izinler (Çince)        |
+| [Özel temalar](../THEMES.md)                       | Tema yükleme, değiştirme ve oluşturma (Çince)                       |
+| [Tema SDK'sı](../THEME_APP_SDK.md)                 | Tam ön yüz temaları için arayüzler, paketleme ve denetimler (Çince) |
 
 ## 🤝 Katkıda bulunma
 
@@ -256,7 +292,7 @@ TOTP sayfaları hem geçerli hem de sonraki kodu gösterir; her ikisi de kopyala
 
 <div align="center">
 
-**Bu proje işinize yaradıysa lütfen bir ⭐ verin**
+**2FA işinize yarıyorsa projeye [GitHub](https://github.com/wuzf/2fa) üzerinden yıldız verebilirsiniz.**
 
 [wuzf](https://github.com/wuzf) tarafından ❤️ ile geliştirildi
 

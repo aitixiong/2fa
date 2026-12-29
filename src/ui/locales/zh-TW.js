@@ -3,6 +3,12 @@
  * 依據台灣與香港繁體中文習慣術語在地化
  */
 export const zhTW = {
+	dialogDiscardTitle: '放棄尚未儲存的內容？',
+	dialogDiscardMessage: '還有尚未儲存的內容。關閉後這些內容將遺失。',
+	dialogDiscard: '放棄並關閉',
+	dialogKeepEditing: '繼續編輯',
+	dialogSavePendingTitle: '儲存結果尚未確認',
+	dialogSavePendingMessage: '關閉不會撤銷已提交的儲存，其他尚未儲存的內容將被放棄。仍要關閉嗎？',
 	// 通用
 	ok: '確定',
 	cancel: '取消',
@@ -37,6 +43,9 @@ export const zhTW = {
 	viewModeLabel: '顯示方式',
 	viewModeGrouped: '智慧分組',
 	viewModeFlat: '全部平鋪',
+	defaultViewModeTitle: '預設顯示方式',
+	defaultViewModeRemember: '記住上次選擇',
+	defaultViewModeDesc: '選擇重新整理或重新開啟時的顯示方式。右上角可暫時切換，設定僅儲存在目前瀏覽器。',
 	groupSortLabel: '分組排序',
 	groupSortNameAsc: '名稱 A-Z',
 	groupSortNameDesc: '名稱 Z-A',
@@ -99,6 +108,7 @@ export const zhTW = {
 	secretTypeLabel: '類型',
 	secretTypeTotp: 'TOTP (時間基準)',
 	secretTypeHotp: 'HOTP (計數器基準)',
+	secretTypeSteam: 'Steam Guard (5位字元)',
 	secretAlgorithmLabel: '演算法',
 	secretDigitsLabel: '位數',
 	digitsSix: '6位 (預設)',
@@ -110,6 +120,7 @@ export const zhTW = {
 	secretCounterPlaceholder: '從 0 開始遞增',
 	secretAdvancedHelp: '大多數 2FA 應用使用預設設定：TOTP、6 位碼、30 秒、SHA1 演算法',
 	secretAdvancedHotpHelp: 'HOTP 以計數器為基準，每次產生驗證碼後計數器自動遞增',
+	secretAdvancedSteamHelp: 'Steam Guard 驗證碼固定為 5 位字元、30 秒週期、SHA1 演算法',
 	deleteSecretTitle: '刪除金鑰',
 	deleteSecretConfirm: '確定要刪除「{name}」嗎？\n此操作無法復原。',
 	btnSubmitAdd: '新增金鑰',

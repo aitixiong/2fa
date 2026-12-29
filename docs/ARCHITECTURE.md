@@ -987,7 +987,7 @@ Service Worker (sw.js)
 
 **缓存策略**:
 
-- **主页**: Network First，失败时返回缓存或完整离线页
+- **主页**: 重新打开时先显示已保存的页面，同时在后台向服务器核对版本与外观（`X-2FA-Build`、`X-2FA-Shell-Config`），不同时页面自动刷新一次；刷新和带查询参数的地址仍是 Network First，失败时返回缓存或完整离线页
 - **Favicon 代理**: Cache First
 - **CDN 资源**: 缓存命中后后台更新；首次请求通过 CORS 获取并缓存
 - **API 请求**（Favicon 代理除外）: 请求网络，不缓存响应；支持的密钥写操作遇到网络错误时进入离线队列
@@ -1260,6 +1260,6 @@ export function getBackupManager(env) {
 
 - [部署指南](DEPLOYMENT.md) - 如何部署应用
 - [API 参考](API_REFERENCE.md) - API 端点文档
-- [项目说明](../README.md) - 功能概览与使用指南
+- [项目说明](zh-CN/README.md) - 功能概览与使用指南
 
 ---

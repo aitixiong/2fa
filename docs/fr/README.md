@@ -1,6 +1,12 @@
 # 🔐 2FA
 
-Un système de gestion des clés d’authentification à deux facteurs, conçu sur Cloudflare Workers. Déploiement gratuit, accélération mondiale et prise en charge du mode hors ligne avec une PWA.
+Hébergez votre propre application d’authentification sur Cloudflare Workers. Remplissez les codes automatiquement dans le navigateur et consultez-les hors ligne sur votre téléphone.
+
+**[Déployer en un clic](https://deploy.workers.cloudflare.com/?url=https://github.com/wuzf/2fa) · [Démo](https://2fa-dev.wzf.workers.dev) · [Guide](#guide) · [Essayer les thèmes en ligne](https://2fa-themes.pages.dev/)**
+
+Mot de passe de la démo `2fa-Demo.` · Ne saisissez jamais de clés réelles dans la démo.
+
+![Vue par défaut sur ordinateur et thème Cupertino sombre sur mobile](../images/overview.webp)
 
 ![Version](https://img.shields.io/github/package-json/v/wuzf/2fa?label=version)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -8,13 +14,31 @@ Un système de gestion des clés d’authentification à deux facteurs, conçu s
 
 <!-- README_LANGUAGE_NAV_START -->
 
-[简体中文](../../README.md) · [繁體中文](../zh-TW/README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) ·
+[English](../../README.md) · [简体中文](../zh-CN/README.md) · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) ·
 [Deutsch](../de/README.md) · **[Français](README.md)** · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Italiano](../it/README.md) ·
 [Русский](../ru/README.md) · [Türkçe](../tr/README.md) · [Bahasa Indonesia](../id/README.md) · [Tiếng Việt](../vi/README.md) · [ไทย](../th/README.md)
 
 <!-- README_LANGUAGE_NAV_END -->
 
-**Fonctionnalités principales :** Génération automatique de codes TOTP/HOTP · Ajout de clés par lecture de QR code, reconnaissance d’image, capture d’écran collée ou glisser-déposer · Stockage chiffré avec AES-GCM 256 bits · Importation en masse depuis Google Authenticator, Aegis, 2FAS, Bitwarden, etc. · Exportation multiformat (TXT/JSON/CSV/HTML/QR codes de migration Google) · Sauvegarde et restauration automatiques · Synchronisation des sauvegardes distantes via WebDAV/S3/OneDrive/Google Drive · Paramètres de sécurité, de synchronisation et de préférences · 15 langues dans l’ensemble du projet (détection automatique / sélection manuelle) · Thème clair, sombre ou système · Interface adaptative inspirée de Fluent 2
+<a name="community-themes"></a>
+
+## Thèmes
+
+|                                           [Cupertino](https://github.com/wuzf/2fa-theme-cupertino)                                            |                                          [Linear Slate](https://github.com/wuzf/2fa-theme-linear)                                          |                                             [Glassmorphism](https://github.com/wuzf/2fa-theme-glassmorphism)                                              |
+| :-------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Cupertino](https://raw.githubusercontent.com/wuzf/2fa-theme-cupertino/main/preview.webp)](https://2fa-themes.pages.dev/#cupertino-for-2fa) | [![Linear Slate](https://raw.githubusercontent.com/wuzf/2fa-theme-linear/main/preview.webp)](https://2fa-themes.pages.dev/#linear-for-2fa) | [![Glassmorphism](https://raw.githubusercontent.com/wuzf/2fa-theme-glassmorphism/main/preview.webp)](https://2fa-themes.pages.dev/#glassmorphism-for-2fa) |
+
+|                                         [Pixel](https://github.com/wuzf/2fa-theme-pixel)                                          |                                           [Neon Vault](https://github.com/wuzf/2fa-theme-cyberpunk)                                            |                                          [Sketch](https://github.com/wuzf/2fa-theme-sketch)                                          |
+| :-------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------: |
+| [![Pixel](https://raw.githubusercontent.com/wuzf/2fa-theme-pixel/main/preview.webp)](https://2fa-themes.pages.dev/#pixel-for-2fa) | [![Neon Vault](https://raw.githubusercontent.com/wuzf/2fa-theme-cyberpunk/main/preview.webp)](https://2fa-themes.pages.dev/#cyberpunk-for-2fa) | [![Sketch](https://raw.githubusercontent.com/wuzf/2fa-theme-sketch/main/preview.webp)](https://2fa-themes.pages.dev/#sketch-for-2fa) |
+
+Ce ne sont que quelques thèmes de la communauté ; le [catalogue des thèmes de la communauté](https://github.com/wuzf/2fa-theme-mytheme) les présente tous.
+
+## Fonctionnalités principales
+
+- Génération automatique de codes TOTP/HOTP · Ajout de clés par lecture de QR code, reconnaissance d’image, capture d’écran collée ou glisser-déposer
+- Importation en masse depuis Google Authenticator, Aegis, 2FAS, Bitwarden, etc. · Exportation multiformat (TXT/JSON/CSV/HTML/QR codes de migration Google)
+- Sauvegarde et restauration automatiques · Synchronisation des sauvegardes distantes via WebDAV/S3/OneDrive/Google Drive
 
 L’application web, les extensions de navigateur, la configuration initiale, les pages OTP publiques, les messages de l’API et les documents de sauvegarde prennent en charge le chinois simplifié, le chinois traditionnel, l’anglais, le japonais, le coréen, l’allemand, le français, l’espagnol, le portugais (Brésil), l’italien, le russe, le turc, l’indonésien, le vietnamien et le thaï. L’interface suit la langue du navigateur ou une sélection manuelle ; l’anglais est utilisé si la langue du navigateur n’est pas prise en charge. Les sauvegardes CSV/HTML peuvent être importées quelle que soit la langue de l’interface.
 
@@ -33,10 +57,6 @@ Ouvrez le lien d’installation dans le navigateur correspondant. Après l’ins
 | ![Ordinateur](../images/screenshot-desktop.png) | ![Tablette](../images/screenshot-tablet.png) | ![Mobile](../images/screenshot-mobile.png) |
 
 ## 🚀 Déploiement rapide
-
-### Démonstration en ligne
-
-Consultez le site de démonstration (mot de passe `2fa-Demo.`) : **[https://2fa-dev.wzf.workers.dev](https://2fa-dev.wzf.workers.dev)**
 
 ### Déploiement en un clic (recommandé)
 
@@ -109,6 +129,8 @@ Le workflow `Sync Upstream` est conçu pour toujours effectuer les mises à jour
 
 > Si Cloudflare ne lance pas automatiquement le redéploiement, accédez à la page **Deployments** et redéployez le dernier commit de votre dépôt actuel. Ne supprimez pas l’installation pour la réinstaller.
 
+<a name="guide"></a>
+
 ## 📖 Guide d’utilisation
 
 ### Ajouter des clés
@@ -126,7 +148,7 @@ Cliquez sur le bouton flottant **➕** en bas à droite :
 - **Copier un code** : cliquer directement sur les chiffres du code.
 - **Gérer les clés** : cliquer sur **⋯** en haut à droite d’une carte → Afficher le QR code / Copier l’URI / Copier le lien de la page / Modifier / Supprimer.
 - **Rechercher** : recherche en temps réel par nom de service ou de compte dans la barre de recherche en haut.
-- **Regroupement intelligent** : regrouper automatiquement les services associés et les comptes multiples, avec la possibilité de revenir à une liste simple.
+- **Regroupement intelligent** : regrouper automatiquement les services associés et les comptes multiples, avec la possibilité de revenir à une liste simple. L’affichage utilisé après une actualisation peut être fixé dans les Préférences.
 - **Trier** : trier par date d’ajout ou par nom.
 - **Thème** : bouton d’action flottant → **Paramètres → Préférences → Mode du thème**, puis choisir clair, sombre ou système.
 
@@ -187,6 +209,16 @@ Cliquez sur le bouton flottant → **⚙️ Paramètres** :
 - **Sauvegarde distante** — Configurer les destinations WebDAV/S3/OneDrive/Google Drive.
 - **Se déconnecter** — Supprimer en un clic le cookie de session actuel et le cache local ; l’opération reste possible localement lorsque le serveur est inaccessible.
 
+### Thèmes
+
+Cliquez sur le bouton flottant → **⚙️ Paramètres → Apparence et thèmes** :
+
+- **Changer de thème** — Choisir le thème officiel par défaut ou un thème de la communauté, le prévisualiser à droite, puis cliquer sur **Appliquer l’apparence** pour l’utiliser.
+- **Importer un thème** — Installer l’archive ZIP d’un thème que vous avez créé, ou ajouter votre propre catalogue de thèmes.
+- **Créer un thème** — Utiliser v1 pour ne modifier que les couleurs et la disposition (sans JavaScript) ; utiliser v2 pour concevoir entièrement l’interface, à partir du [modèle de thème](https://github.com/wuzf/2fa-theme-template). Voir [Thèmes personnalisés](../THEMES.md) (actuellement en chinois).
+
+Si un thème rend la page inutilisable, ouvrez `https://votre-domaine/?safeMode=1` pour désactiver temporairement les thèmes.
+
 ### Installer comme application mobile (PWA)
 
 - **iOS** : ouvrir dans Safari → bouton de partage → Sur l’écran d’accueil.
@@ -203,6 +235,8 @@ Après vous être connecté à l’instance 2FA dans le même profil de navigate
 Consultez le [guide d’installation et d’utilisation](../BROWSER_EXTENSION.md), la [notice de confidentialité Chrome / Edge](../../extension/PRIVACY.md) et la [notice de confidentialité Firefox](../../extension/PRIVACY_FIREFOX.md) (actuellement en chinois).
 
 ## 🔒 Sécurité
+
+[**Stockage et restauration des données**](../../.github/SECURITY.md#storage-en)
 
 - **Mot de passe** : hachage salé PBKDF2-SHA256 (100 000 itérations), JWT stocké dans des cookies HttpOnly + Secure + SameSite=Strict.
 - **Chiffrement des données** : lorsque `ENCRYPTION_KEY` est configurée, toutes les clés secrètes, les sauvegardes et les identifiants WebDAV/S3/OneDrive/Google Drive sont chiffrés avec AES-GCM 256 bits. Conservez impérativement la clé d’origine : sans elle, les données chiffrées ne peuvent pas être déchiffrées.
@@ -226,15 +260,17 @@ Les pages TOTP affichent le code actuel et le suivant, tous deux copiables, et s
 
 ## 📚 Documentation complémentaire
 
-| Document                                                   | Description                                                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [Guide de déploiement](../DEPLOYMENT.md)                   | Déploiement manuel, configuration KV, Secrets                                        |
-| [Configuration du stockage cloud](../CLOUD_DRIVE_SETUP.md) | Configuration de OneDrive / Google Drive (en chinois)                                |
-| [Référence de l’API](../API_REFERENCE.md)                  | Documentation complète des points de terminaison de l’API                            |
-| [Architecture](../ARCHITECTURE.md)                         | Architecture du système et conception technique                                      |
-| [Guide de développement](../DEVELOPMENT.md)                | Développement local, tests, style de code                                            |
-| [Guide PWA](../PWA_GUIDE.md)                               | Installation de la PWA et fonctionnalités hors ligne                                 |
-| [Extension de navigateur](../BROWSER_EXTENSION.md)         | Installation, utilisation et autorisations pour Chrome / Edge / Firefox (en chinois) |
+| Document                                                   | Description                                                                             |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Guide de déploiement](../DEPLOYMENT.md)                   | Déploiement manuel, configuration KV, Secrets                                           |
+| [Configuration du stockage cloud](../CLOUD_DRIVE_SETUP.md) | Configuration de OneDrive / Google Drive (en chinois)                                   |
+| [Référence de l’API](../API_REFERENCE.md)                  | Documentation complète des points de terminaison de l’API                               |
+| [Architecture](../ARCHITECTURE.md)                         | Architecture du système et conception technique                                         |
+| [Guide de développement](../DEVELOPMENT.md)                | Développement local, tests, style de code                                               |
+| [Guide PWA](../PWA_GUIDE.md)                               | Installation de la PWA et fonctionnalités hors ligne                                    |
+| [Extension de navigateur](../BROWSER_EXTENSION.md)         | Installation, utilisation et autorisations pour Chrome / Edge / Firefox (en chinois)    |
+| [Thèmes personnalisés](../THEMES.md)                       | Installation, changement et création de thèmes (en chinois)                             |
+| [SDK des thèmes](../THEME_APP_SDK.md)                      | Interfaces, empaquetage et vérifications pour les thèmes frontend complets (en chinois) |
 
 ## 🤝 Contribuer
 
@@ -256,7 +292,7 @@ Vos [Issues](https://github.com/wuzf/2fa/issues) et [Pull Requests](https://gith
 
 <div align="center">
 
-**Si ce projet vous est utile, accordez-lui une ⭐**
+**Si 2FA vous est utile, donnez une étoile au projet sur [GitHub](https://github.com/wuzf/2fa).**
 
 Créé avec ❤️ par [wuzf](https://github.com/wuzf)
 

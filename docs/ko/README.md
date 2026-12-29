@@ -1,6 +1,12 @@
 # 🔐 2FA
 
-Cloudflare Workers 기반의 2단계 인증 키 관리 시스템입니다. 무료로 배포할 수 있으며, 전 세계에서 빠르게 접속하고 PWA로 오프라인에서도 사용할 수 있습니다.
+Cloudflare Workers에서 내 인증 앱을 직접 운영하세요. 브라우저에서 인증 코드를 자동으로 입력하고 휴대폰에서는 오프라인으로도 확인할 수 있습니다.
+
+**[원클릭 배포](https://deploy.workers.cloudflare.com/?url=https://github.com/wuzf/2fa) · [데모](https://2fa-dev.wzf.workers.dev) · [사용 가이드](#guide) · [온라인에서 테마 체험](https://2fa-themes.pages.dev/)**
+
+데모 비밀번호 `2fa-Demo.` · 데모에 실제 비밀 키를 입력하지 마세요.
+
+![데스크톱 기본 테마와 모바일 Cupertino 다크 테마](../images/overview.webp)
 
 ![Version](https://img.shields.io/github/package-json/v/wuzf/2fa?label=version)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -8,13 +14,31 @@ Cloudflare Workers 기반의 2단계 인증 키 관리 시스템입니다. 무�
 
 <!-- README_LANGUAGE_NAV_START -->
 
-[简体中文](../../README.md) · [繁體中文](../zh-TW/README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · **[한국어](README.md)** ·
+[English](../../README.md) · [简体中文](../zh-CN/README.md) · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · **[한국어](README.md)** ·
 [Deutsch](../de/README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Italiano](../it/README.md) ·
 [Русский](../ru/README.md) · [Türkçe](../tr/README.md) · [Bahasa Indonesia](../id/README.md) · [Tiếng Việt](../vi/README.md) · [ไทย](../th/README.md)
 
 <!-- README_LANGUAGE_NAV_END -->
 
-**주요 기능:** TOTP/HOTP 코드 자동 생성 · QR 코드 스캔/이미지 인식/스크린샷 붙여넣기/이미지 끌어놓기로 키 추가 · AES-GCM 256비트 암호화 저장 · Google Authenticator, Aegis, 2FAS, Bitwarden 등에서 일괄 가져오기 · 다양한 형식으로 내보내기(TXT/JSON/CSV/HTML/Google 이전용 QR 코드) · 자동 백업 및 복원 · WebDAV/S3/OneDrive/Google Drive 원격 백업 동기화 · 보안/동기화/환경 설정 · 프로젝트 전반에 걸친 15개 언어 지원(자동 감지/직접 선택) · 밝게/어둡게/시스템 설정에 따르는 테마 · Fluent 2에서 영감을 받은 반응형 UI
+<a name="community-themes"></a>
+
+## 테마
+
+|                                           [Cupertino](https://github.com/wuzf/2fa-theme-cupertino)                                            |                                          [Linear Slate](https://github.com/wuzf/2fa-theme-linear)                                          |                                             [Glassmorphism](https://github.com/wuzf/2fa-theme-glassmorphism)                                              |
+| :-------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Cupertino](https://raw.githubusercontent.com/wuzf/2fa-theme-cupertino/main/preview.webp)](https://2fa-themes.pages.dev/#cupertino-for-2fa) | [![Linear Slate](https://raw.githubusercontent.com/wuzf/2fa-theme-linear/main/preview.webp)](https://2fa-themes.pages.dev/#linear-for-2fa) | [![Glassmorphism](https://raw.githubusercontent.com/wuzf/2fa-theme-glassmorphism/main/preview.webp)](https://2fa-themes.pages.dev/#glassmorphism-for-2fa) |
+
+|                                         [Pixel](https://github.com/wuzf/2fa-theme-pixel)                                          |                                           [Neon Vault](https://github.com/wuzf/2fa-theme-cyberpunk)                                            |                                          [Sketch](https://github.com/wuzf/2fa-theme-sketch)                                          |
+| :-------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------: |
+| [![Pixel](https://raw.githubusercontent.com/wuzf/2fa-theme-pixel/main/preview.webp)](https://2fa-themes.pages.dev/#pixel-for-2fa) | [![Neon Vault](https://raw.githubusercontent.com/wuzf/2fa-theme-cyberpunk/main/preview.webp)](https://2fa-themes.pages.dev/#cyberpunk-for-2fa) | [![Sketch](https://raw.githubusercontent.com/wuzf/2fa-theme-sketch/main/preview.webp)](https://2fa-themes.pages.dev/#sketch-for-2fa) |
+
+위는 커뮤니티 테마의 일부입니다. 전체 테마는 [커뮤니티 테마 카탈로그](https://github.com/wuzf/2fa-theme-mytheme)에서 볼 수 있습니다.
+
+## 주요 기능
+
+- TOTP/HOTP 코드 자동 생성 · QR 코드 스캔/이미지 인식/스크린샷 붙여넣기/이미지 끌어놓기로 키 추가
+- Google Authenticator, Aegis, 2FAS, Bitwarden 등에서 일괄 가져오기 · 다양한 형식으로 내보내기(TXT/JSON/CSV/HTML/Google 이전용 QR 코드)
+- 자동 백업 및 복원 · WebDAV/S3/OneDrive/Google Drive 원격 백업 동기화
 
 웹 앱, 브라우저 확장 프로그램, 초기 설정, 공개 OTP 페이지, API 메시지, 백업 문서는 중국어 간체, 중국어 번체, 영어, 일본어, 한국어, 독일어, 프랑스어, 스페인어, 포르투갈어(브라질), 이탈리아어, 러시아어, 튀르키예어, 인도네시아어, 베트남어, 태국어를 지원합니다. 인터페이스는 브라우저 언어 또는 직접 선택한 언어를 따르며, 지원하지 않는 브라우저 언어에는 영어를 사용합니다. CSV/HTML 백업은 생성 시점과 다른 인터페이스 언어에서도 가져올 수 있습니다.
 
@@ -33,10 +57,6 @@ Cloudflare Workers 기반의 2단계 인증 키 관리 시스템입니다. 무�
 | ![데스크톱](../images/screenshot-desktop.png) | ![태블릿](../images/screenshot-tablet.png) | ![모바일](../images/screenshot-mobile.png) |
 
 ## 🚀 빠른 배포
-
-### 라이브 데모
-
-데모 사이트 방문(비밀번호 `2fa-Demo.`): **[https://2fa-dev.wzf.workers.dev](https://2fa-dev.wzf.workers.dev)**
 
 ### 원클릭 배포(권장)
 
@@ -109,6 +129,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 > Cloudflare가 자동으로 재배포를 시작하지 않으면 **Deployments** 페이지에서 현재 저장소의 최신 커밋을 다시 배포하세요. 삭제 후 재설치하지 마세요.
 
+<a name="guide"></a>
+
 ## 📖 사용 가이드
 
 ### 키 추가
@@ -126,7 +148,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 - **코드 복사**: 코드 숫자를 직접 클릭합니다
 - **키 관리**: 카드 오른쪽 위의 **⋯** → QR 코드 보기 / URI 복사 / 페이지 링크 복사 / 편집 / 삭제
 - **검색**: 상단 검색창에서 서비스 이름이나 계정 이름으로 실시간 검색합니다
-- **스마트 그룹화**: 관련 서비스와 여러 계정을 자동으로 그룹화합니다. 일반 목록으로 전환할 수도 있습니다
+- **스마트 그룹화**: 관련 서비스와 여러 계정을 자동으로 그룹화합니다. 일반 목록으로 전환할 수도 있으며, 새로고침 후의 보기 방식은 환경 설정에서 고정할 수 있습니다
 - **정렬**: 추가 시간 또는 이름으로 정렬합니다
 - **테마**: 플로팅 버튼 → **설정 → 환경 설정 → 테마 모드**에서 밝게, 어둡게, 시스템 설정 따르기 중 선택합니다
 
@@ -187,6 +209,16 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 - **원격 백업** — WebDAV/S3/OneDrive/Google Drive 백업 대상을 설정합니다
 - **로그아웃** — 한 번의 클릭으로 현재 세션 쿠키와 로컬 캐시를 지웁니다. 서버에 연결할 수 없어도 로컬 삭제는 동작합니다
 
+### 테마
+
+플로팅 버튼 → **⚙️ 설정 → 모양과 테마**를 클릭하세요.
+
+- **테마 변경** — 공식 기본 테마나 커뮤니티 테마를 선택해 오른쪽에서 미리 보고, **모양 적용**을 클릭하면 반영됩니다
+- **테마 가져오기** — 직접 만든 테마 ZIP을 설치하거나 자신만의 테마 카탈로그를 추가합니다
+- **테마 만들기** — 색상과 레이아웃만 바꾸려면 v1(JavaScript 불필요), 인터페이스 전체를 직접 디자인하려면 v2를 사용하고, [테마 템플릿](https://github.com/wuzf/2fa-theme-template)에서 시작합니다. 자세한 내용은 [사용자 지정 테마](../THEMES.md)(현재 중국어)를 참고하세요
+
+테마 때문에 페이지를 조작할 수 없게 되면 `https://내-도메인/?safeMode=1`에 접속해 테마를 일시적으로 끌 수 있습니다.
+
 ### 모바일 앱으로 설치(PWA)
 
 - **iOS**: Safari에서 열기 → 공유 버튼 → 홈 화면에 추가
@@ -203,6 +235,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 [설치 및 사용 가이드](../BROWSER_EXTENSION.md), [Chrome / Edge 개인정보 안내](../../extension/PRIVACY.md), [Firefox 개인정보 안내](../../extension/PRIVACY_FIREFOX.md)(현재 중국어)를 참고하세요.
 
 ## 🔒 보안
+
+[**데이터 저장 및 복구**](../../.github/SECURITY.md#storage-en)
 
 - **비밀번호**: 솔트를 적용한 PBKDF2-SHA256 해시(100,000회 반복)를 사용하고, JWT는 HttpOnly + Secure + SameSite=Strict 쿠키에 저장합니다
 - **데이터 암호화**: `ENCRYPTION_KEY`를 설정하면 모든 시크릿, 백업, WebDAV/S3/OneDrive/Google Drive 인증 정보를 AES-GCM 256비트로 암호화합니다. 원래 키를 반드시 보관하세요. 분실하면 암호화된 데이터를 복호화할 수 없습니다
@@ -226,15 +260,17 @@ TOTP 페이지는 현재 코드와 다음 코드를 모두 표시하고 각각 �
 
 ## 📚 추가 문서
 
-| 문서                                              | 설명                                               |
-| ------------------------------------------------- | -------------------------------------------------- |
-| [배포 가이드](../DEPLOYMENT.md)                   | 수동 배포, KV 설정, Secrets(중국어)                |
-| [클라우드 드라이브 설정](../CLOUD_DRIVE_SETUP.md) | OneDrive / Google Drive 설정 절차(중국어)          |
-| [API 참조](../API_REFERENCE.md)                   | 전체 API 엔드포인트 문서(중국어)                   |
-| [아키텍처](../ARCHITECTURE.md)                    | 시스템 아키텍처 및 기술 설계(중국어)               |
-| [개발 가이드](../DEVELOPMENT.md)                  | 로컬 개발, 테스트, 코드 스타일(중국어)             |
-| [PWA 가이드](../PWA_GUIDE.md)                     | PWA 설치 및 오프라인 기능(중국어)                  |
-| [브라우저 확장 프로그램](../BROWSER_EXTENSION.md) | Chrome / Edge / Firefox 설치, 사용법, 권한(중국어) |
+| 문서                                              | 설명                                                      |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| [배포 가이드](../DEPLOYMENT.md)                   | 수동 배포, KV 설정, Secrets(중국어)                       |
+| [클라우드 드라이브 설정](../CLOUD_DRIVE_SETUP.md) | OneDrive / Google Drive 설정 절차(중국어)                 |
+| [API 참조](../API_REFERENCE.md)                   | 전체 API 엔드포인트 문서(중국어)                          |
+| [아키텍처](../ARCHITECTURE.md)                    | 시스템 아키텍처 및 기술 설계(중국어)                      |
+| [개발 가이드](../DEVELOPMENT.md)                  | 로컬 개발, 테스트, 코드 스타일(중국어)                    |
+| [PWA 가이드](../PWA_GUIDE.md)                     | PWA 설치 및 오프라인 기능(중국어)                         |
+| [브라우저 확장 프로그램](../BROWSER_EXTENSION.md) | Chrome / Edge / Firefox 설치, 사용법, 권한(중국어)        |
+| [사용자 지정 테마](../THEMES.md)                  | 테마 설치, 전환 및 만들기(중국어)                         |
+| [테마 SDK](../THEME_APP_SDK.md)                   | 전체 프런트엔드 테마의 인터페이스, 패키징 및 검수(중국어) |
 
 ## 🤝 기여하기
 
@@ -256,7 +292,7 @@ TOTP 페이지는 현재 코드와 다음 코드를 모두 표시하고 각각 �
 
 <div align="center">
 
-**이 프로젝트가 도움이 되었다면 ⭐를 눌러 주세요**
+**2FA가 유용하다면 [GitHub](https://github.com/wuzf/2fa)에서 스타를 눌러 주세요.**
 
 [wuzf](https://github.com/wuzf)가 ❤️를 담아 제작
 

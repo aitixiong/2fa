@@ -16,6 +16,11 @@ const fixtures = vi.hoisted(() => ({
 	failDeployment: false,
 	failTemporaryWrite: false,
 }));
+// Build correctness is covered separately; this suite guards deployment storage isolation.
+vi.mock('../../scripts/build-runtime.js', () => ({
+	buildRuntime: async () => ({ code: 'export default {}', buildId: 'a'.repeat(64) }),
+	writeRuntime: vi.fn(),
+}));
 vi.mock('fs', () => ({
 	readFileSync: (path) => {
 		if (!fixtures.files.has(String(path))) {
@@ -165,7 +170,10 @@ describe('deployment command storage isolation', () => {
 		expect(deploy.options.cwd).toBe(dirname(wranglerPath));
 		expect(deploy.wranglerToml).toBe(original);
 		expect(fixtures.writes.map(({ path }) => path)).toEqual([deploy.configPath]);
-		expect(fixtures.removals).toEqual([{ path: deploy.configPath, options: { force: true } }]);
+		expect(fixtures.removals).toEqual([
+			{ path: deploy.configPath, options: { force: true } },
+			{ path: expect.stringMatching(/[\\/]\.wrangler[\\/]runtime-deploy-\d+$/), options: { recursive: true, force: true } },
+		]);
 		expectOriginalUntouched(original);
 		if (failure) {
 			expect(exit).toHaveBeenCalledWith(1);
@@ -179,7 +187,10 @@ describe('deployment command storage isolation', () => {
 		expect(deployCommand()).toBeUndefined();
 		expect(fixtures.writes).toHaveLength(1);
 		expect(fixtures.writes[0].path).not.toBe(wranglerPath);
-		expect(fixtures.removals.map(({ path }) => path)).toEqual([fixtures.writes[0].path]);
+		expect(fixtures.removals.map(({ path }) => path)).toEqual([
+			fixtures.writes[0].path,
+			expect.stringMatching(/[\\/]\.wrangler[\\/]runtime-deploy-\d+$/),
+		]);
 		expectOriginalUntouched(base);
 		expect(exit).toHaveBeenCalledWith(1);
 	});

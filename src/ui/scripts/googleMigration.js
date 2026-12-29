@@ -39,8 +39,8 @@ export function getGoogleMigrationCode() {
           return;
         }
 
-        // URL 解码然后 Base64 解码
-        const base64Data = decodeURIComponent(dataParam);
+        // URLSearchParams.get 已完成 URL 解码；将未编码的 '+' 被还原出的空格恢复为 '+'
+        const base64Data = dataParam.replace(/ /g, '+');
         const binaryData = atob(base64Data);
         const bytes = new Uint8Array(binaryData.length);
         for (let i = 0; i < binaryData.length; i++) {
@@ -79,26 +79,48 @@ export function getGoogleMigrationCode() {
      */
     function parseGoogleMigrationPayload(bytes) {
       const secrets = [];
-      let pos = 0;
 
-      // 读取 varint
-      function readVarint() {
-        let result = 0;
-        let shift = 0;
-        while (pos < bytes.length) {
-          const byte = bytes[pos++];
-          result |= (byte & 0x7F) << shift;
-          if ((byte & 0x80) === 0) break;
-          shift += 7;
+      // 使用 BigInt 读取无符号 varint（最多 10 字节，避免 32 位位运算溢出与负数长度死循环）
+      function readVarintFrom(buf, state) {
+        let result = 0n;
+        let shift = 0n;
+        for (let i = 0; i < 10; i++) {
+          if (state.pos >= buf.length) {
+            throw new Error('Unexpected end of protobuf varint');
+          }
+          const byte = buf[state.pos++];
+          result |= BigInt(byte & 0x7F) << shift;
+          if ((byte & 0x80) === 0) {
+            return result;
+          }
+          shift += 7n;
         }
-        return result;
+        throw new Error('Protobuf varint exceeds 64-bit limit');
       }
 
-      // 读取指定长度的字节
-      function readBytes(length) {
-        const result = bytes.slice(pos, pos + length);
-        pos += length;
-        return result;
+      function readLengthFrom(buf, state) {
+        const lenBig = readVarintFrom(buf, state);
+        if (lenBig < 0n || lenBig > BigInt(buf.length - state.pos)) {
+          throw new Error('Invalid protobuf field length');
+        }
+        return Number(lenBig);
+      }
+
+      function skipUnknownWireType(buf, state, wireType) {
+        if (wireType === 0) {
+          readVarintFrom(buf, state);
+        } else if (wireType === 1) {
+          if (state.pos + 8 > buf.length) throw new Error('Truncated 64-bit field');
+          state.pos += 8;
+        } else if (wireType === 2) {
+          const length = readLengthFrom(buf, state);
+          state.pos += length;
+        } else if (wireType === 5) {
+          if (state.pos + 4 > buf.length) throw new Error('Truncated 32-bit field');
+          state.pos += 4;
+        } else {
+          throw new Error('Unsupported protobuf wire type: ' + wireType);
+        }
       }
 
       // 解析单个 OTP 参数
@@ -113,23 +135,16 @@ export function getGoogleMigrationCode() {
           counter: 0
         };
 
-        let p = 0;
+        const state = { pos: 0 };
 
-        while (p < data.length) {
-          const tag = data[p++];
-          const fieldNumber = tag >> 3;
-          const wireType = tag & 0x07;
+        while (state.pos < data.length) {
+          const tag = readVarintFrom(data, state);
+          const fieldNumber = Number(tag >> 3n);
+          const wireType = Number(tag & 0x07n);
 
           if (wireType === 0) {
-            // Varint
-            let value = 0;
-            let shift = 0;
-            while (p < data.length) {
-              const byte = data[p++];
-              value |= (byte & 0x7F) << shift;
-              if ((byte & 0x80) === 0) break;
-              shift += 7;
-            }
+            const valueBig = readVarintFrom(data, state);
+            const value = Number(valueBig);
 
             switch (fieldNumber) {
               case 4: // algorithm
@@ -141,27 +156,17 @@ export function getGoogleMigrationCode() {
               case 6: // type
                 otp.type = value === 1 ? 'HOTP' : 'TOTP';
                 break;
-              case 7: // counter
-                otp.counter = value;
+              case 7: // counter (int64)
+                otp.counter = valueBig <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(valueBig) : Number.MAX_SAFE_INTEGER;
                 break;
             }
           } else if (wireType === 2) {
-            // Length-delimited (string/bytes)
-            let length = 0;
-            let shift = 0;
-            while (p < data.length) {
-              const byte = data[p++];
-              length |= (byte & 0x7F) << shift;
-              if ((byte & 0x80) === 0) break;
-              shift += 7;
-            }
-
-            const fieldData = data.slice(p, p + length);
-            p += length;
+            const length = readLengthFrom(data, state);
+            const fieldData = data.slice(state.pos, state.pos + length);
+            state.pos += length;
 
             switch (fieldNumber) {
               case 1: // secret (bytes)
-                // 将字节转换为 Base32
                 otp.secret = bytesToBase32(fieldData);
                 break;
               case 2: // name (string)
@@ -171,6 +176,8 @@ export function getGoogleMigrationCode() {
                 otp.issuer = new TextDecoder().decode(fieldData);
                 break;
             }
+          } else {
+            skipUnknownWireType(data, state, wireType);
           }
         }
 
@@ -178,29 +185,22 @@ export function getGoogleMigrationCode() {
       }
 
       // 解析主 payload
-      while (pos < bytes.length) {
-        const tag = bytes[pos++];
-        const fieldNumber = tag >> 3;
-        const wireType = tag & 0x07;
+      const rootState = { pos: 0 };
+      while (rootState.pos < bytes.length) {
+        const tag = readVarintFrom(bytes, rootState);
+        const fieldNumber = Number(tag >> 3n);
+        const wireType = Number(tag & 0x07n);
 
-        if (wireType === 0) {
-          // Varint - 跳过 version, batch_size 等字段
-          readVarint();
-        } else if (wireType === 2) {
-          // Length-delimited
-          const length = readVarint();
-
-          if (fieldNumber === 1) {
-            // otp_parameters
-            const otpData = readBytes(length);
-            const otp = parseOtpParameters(otpData);
-            if (otp.secret) {
-              secrets.push(otp);
-            }
-          } else {
-            // 跳过其他字段
-            pos += length;
+        if (wireType === 2 && fieldNumber === 1) {
+          const length = readLengthFrom(bytes, rootState);
+          const otpData = bytes.slice(rootState.pos, rootState.pos + length);
+          rootState.pos += length;
+          const otp = parseOtpParameters(otpData);
+          if (otp.secret) {
+            secrets.push(otp);
           }
+        } else {
+          skipUnknownWireType(bytes, rootState, wireType);
         }
       }
 
@@ -266,12 +266,13 @@ export function getGoogleMigrationCode() {
      * 编码 Protobuf Varint
      */
     function encodeVarint(value) {
+      let v = typeof value === 'bigint' ? value : BigInt(Math.max(0, Math.trunc(Number(value) || 0)));
       const bytes = [];
-      while (value > 0x7F) {
-        bytes.push((value & 0x7F) | 0x80);
-        value >>>= 7;
+      while (v > 0x7Fn) {
+        bytes.push(Number((v & 0x7Fn) | 0x80n));
+        v >>= 7n;
       }
-      bytes.push(value & 0x7F);
+      bytes.push(Number(v & 0x7Fn));
       return bytes;
     }
 
@@ -427,6 +428,8 @@ export function getGoogleMigrationCode() {
     }
 
     function revealGoogleMigrationModal(modal) {
+      modal.dataset.dialogKind = modal.id === 'migrationPreviewModal' ? 'form' : 'passive';
+      if (typeof trackModalOpen === 'function') trackModalOpen(modal);
       setTimeout(function() {
         if (modal.isConnected && modal.dataset.closing !== 'true') modal.classList.add('show');
       }, 10);
@@ -436,6 +439,7 @@ export function getGoogleMigrationCode() {
       const modal = document.getElementById(id);
       if (!modal || modal.dataset.closing === 'true') return;
       // The exit animation keeps display:flex until removal; treat it as closed immediately.
+      if (typeof trackModalClosed === 'function') trackModalClosed(modal);
       modal.dataset.closing = 'true';
       modal.inert = true;
       modal.classList.remove('show');
@@ -456,7 +460,9 @@ export function getGoogleMigrationCode() {
         if (refreshedList) refreshedList.scrollTop = scrollTop;
       }
       rerender('exportToGoogleModal', () => showExportToGoogleModal(true));
-      rerender('migrationPreviewModal', () => showGoogleMigrationPreview(window.pendingMigrationSecrets || [], true));
+      // The preview uses data-i18n so applyTranslations updates it in place.
+      // Replacing it would promote it above a pending discard confirmation and
+      // disconnect the close button that the original dismissal is waiting on.
       if (currentGoogleImportResult) rerender('importResultModal', () => showImportResultModal(...currentGoogleImportResult, true));
       if (window.exportQRCodeBatches) rerender('exportQRCodeModal', () => showExportQRCodeModal(window.exportQRCodeBatches, window.exportQRCodeCurrentPage || 0, window.exportQRCodeBatchId));
     }
@@ -489,7 +495,7 @@ export function getGoogleMigrationCode() {
       content.innerHTML =
         '<div class="modal-header">' +
           '<h2>' + escapeHTML(t('transferGoogleExport')) + '</h2>' +
-          '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" onclick="closeExportToGoogleModal()">' + dialogIcon('close') + '</button>' +
+          '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" data-dialog-dismiss onclick="closeExportToGoogleModal()">' + dialogIcon('close') + '</button>' +
         '</div>' +
         '<div class="modal-body">' +
           '<p style="margin-bottom: 15px; color: var(--text-secondary);">' + escapeHTML(t('transferSelectExportPrefix')) + '<strong>' + secrets.length + '</strong>' + escapeHTML(t('transferCountClose')) + '</p>' +
@@ -497,20 +503,21 @@ export function getGoogleMigrationCode() {
             '<button class="btn btn-secondary btn-sm" onclick="selectAllExportSecrets(true)">' + escapeHTML(t('transferSelectAll')) + '</button>' +
             '<button class="btn btn-secondary btn-sm" onclick="selectAllExportSecrets(false)">' + escapeHTML(t('transferDeselectAll')) + '</button>' +
           '</div>' +
-          '<div class="export-secret-list" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-primary); border-radius: 8px; margin-bottom: 15px;">' +
+          '<div class="export-secret-list dialog-transfer-list">' +
             secrets.map(function(s, i) {
-              return '<div class="export-secret-item" style="padding: 12px; border-bottom: 1px solid var(--border-primary); display: flex; align-items: center; gap: 10px;">' +
-                '<input type="checkbox" id="export-' + i + '" checked style="width: 18px; height: 18px;">' +
+              const isSteam = String(s.type || 'TOTP').toUpperCase() === 'STEAM';
+              return '<div class="export-secret-item" style="padding: 12px; border-bottom: 1px solid var(--border-primary); display: flex; align-items: center; gap: 10px;' + (isSteam ? ' opacity: 0.65;' : '') + '">' +
+                '<input type="checkbox" id="export-' + i + '" ' + (isSteam ? 'disabled' : 'checked') + ' style="width: 18px; height: 18px;">' +
                 '<div style="flex: 1; min-width: 0;">' +
                   '<div style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHTML(googleExportDisplayName(s)) + '</div>' +
-                  '<div style="font-size: var(--dialog-caption-size); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHTML(s.account || '') + '</div>' +
+                  '<div style="font-size: var(--dialog-caption-size); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHTML(isSteam ? t('hiddenSecretUnsupported') : (s.account || '')) + '</div>' +
                 '</div>' +
-                '<span style="font-size: var(--dialog-caption-size); padding: 2px 6px; background: var(--bg-tertiary); border-radius: 4px; color: var(--text-tertiary);">' + escapeHTML(s.type || 'TOTP') + '</span>' +
+                '<span class="dialog-token-chip">' + escapeHTML(s.type || 'TOTP') + '</span>' +
               '</div>';
             }).join('') +
           '</div>' +
           '<div style="display: flex; gap: 10px;">' +
-            '<button class="btn btn-secondary" style="flex: 1;" onclick="closeExportToGoogleModal()">' + escapeHTML(t('cancel')) + '</button>' +
+            '<button class="btn btn-secondary" style="flex: 1;" data-dialog-dismiss onclick="closeExportToGoogleModal()">' + escapeHTML(t('cancel')) + '</button>' +
             '<button class="btn btn-primary" style="flex: 1;" onclick="generateExportQRCodes()">' + escapeHTML(t('transferGenerateQR')) + '</button>' +
           '</div>' +
         '</div>';
@@ -535,7 +542,9 @@ export function getGoogleMigrationCode() {
     function selectAllExportSecrets(selectAll) {
       const checkboxes = document.querySelectorAll('[id^="export-"]');
       checkboxes.forEach(function(cb) {
-        cb.checked = selectAll;
+        if (!cb.disabled) {
+          cb.checked = selectAll;
+        }
       });
     }
 
@@ -543,10 +552,11 @@ export function getGoogleMigrationCode() {
      * 生成导出二维码
      */
     async function generateExportQRCodes() {
-      // 获取选中的密钥
+      // 获取选中的密钥（Google 迁移协议不支持 Steam Guard）
       const selectedSecrets = secrets.filter(function(s, i) {
+        if (String(s.type || 'TOTP').toUpperCase() === 'STEAM') return false;
         const checkbox = document.getElementById('export-' + i);
-        return checkbox && checkbox.checked;
+        return checkbox && !checkbox.disabled && checkbox.checked;
       });
 
       if (selectedSecrets.length === 0) {
@@ -613,15 +623,15 @@ export function getGoogleMigrationCode() {
         '<div class="modal-content fab-modal-sm-content">' +
           '<div class="modal-header">' +
             '<h2>' + escapeHTML(t('transferGoogleScan')) + '</h2>' +
-            '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" onclick="closeExportQRCodeModal()">' + dialogIcon('close') + '</button>' +
+            '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" data-dialog-dismiss onclick="closeExportQRCodeModal()">' + dialogIcon('close') + '</button>' +
           '</div>' +
           '<div class="modal-body">' +
             (totalPages > 1 ?
               '<p style="margin-bottom: 10px; color: var(--text-secondary);">' + escapeHTML(t('transferQRPage', { page: currentPage + 1, pages: totalPages, start: startIndex, end: endIndex, total: totalSecrets })) + '</p>' :
               '<p style="margin-bottom: 10px; color: var(--text-secondary);">' + escapeHTML(t('transferTotalPrefix')) + totalSecrets + escapeHTML(t('transferKeysSuffix')) + '</p>'
             ) +
-            '<div class="qr-code-container" style="display: flex; justify-content: center; align-items: center; min-height: 250px; background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px;">' +
-              '<div style="color: #666;">' + escapeHTML(t('transferGenerating')) + '</div>' +
+            '<div class="qr-code-container dialog-qr-paper">' +
+              '<div class="dialog-qr-loading">' + escapeHTML(t('transferGenerating')) + '</div>' +
             '</div>' +
             '<div style="margin-bottom: 15px; font-size: var(--dialog-caption-size); color: var(--text-tertiary);">' +
               t('transferGoogleScanHint') +
@@ -633,7 +643,7 @@ export function getGoogleMigrationCode() {
                 '<button class="btn btn-secondary" style="flex: 1;" onclick="showExportQRCodePage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages - 1 ? 'disabled' : '') + '>' + escapeHTML(t('transferNext')) + '</button>' +
               '</div>' : ''
             ) +
-            '<button class="btn btn-primary" style="width: 100%;" onclick="closeExportQRCodeModal()">' + escapeHTML(t('completed')) + '</button>' +
+            '<button class="btn btn-primary" style="width: 100%;" data-dialog-dismiss onclick="closeExportQRCodeModal()">' + escapeHTML(t('completed')) + '</button>' +
           '</div>' +
         '</div>';
 
@@ -653,12 +663,12 @@ export function getGoogleMigrationCode() {
         const qrDataURL = await generateQRCodeDataURL(migrationURL, { width: 250, height: 250 });
         if (renderId !== googleQRCodeRenderId || document.getElementById('exportQRCodeModal') !== modal) return;
         const container = modal.querySelector('.qr-code-container');
-        container.innerHTML = '<img src="' + qrDataURL + '" alt="' + escapeHTML(t('transferMigrationQRAlt')) + '" style="width: 250px; height: 250px; border-radius: 8px;">';
+        container.innerHTML = '<img class="dialog-migration-qr" src="' + qrDataURL + '" alt="' + escapeHTML(t('transferMigrationQRAlt')) + '">';
       } catch (error) {
         if (renderId !== googleQRCodeRenderId || document.getElementById('exportQRCodeModal') !== modal) return;
         console.error('生成二维码失败:', error);
         const container = modal.querySelector('.qr-code-container');
-        container.innerHTML = '<div style="color: #e74c3c;">' + escapeHTML(t('transferGenerationFailed') + localizeMigrationMessage(error.message)) + '</div>';
+        container.innerHTML = '<div class="dialog-qr-failed">' + escapeHTML(t('transferGenerationFailed') + localizeMigrationMessage(error.message)) + '</div>';
       }
     }
 
@@ -708,11 +718,11 @@ export function getGoogleMigrationCode() {
       return googleMigrationEntryNames(secret).serviceName || t('transferImportedKey');
     }
 
-    function showGoogleMigrationPreview(parsedSecrets, refreshOnly = false) {
+    function showGoogleMigrationPreview(parsedSecrets) {
       // 幂等：若上一次 closeMigrationPreview 的 300ms 延迟移除还没触发，
       // 先立即移除旧 modal，避免新旧两个同 id modal 在 DOM 中短暂共存
-      replaceGoogleMigrationModal('migrationPreviewModal', refreshOnly);
-      if (!refreshOnly) googleMigrationPreviewGeneration += 1;
+      replaceGoogleMigrationModal('migrationPreviewModal', false);
+      googleMigrationPreviewGeneration += 1;
 
       // 创建预览模态框
       const modal = document.createElement('div');
@@ -725,26 +735,26 @@ export function getGoogleMigrationCode() {
 
       content.innerHTML =
         '<div class="modal-header">' +
-          '<h2>' + escapeHTML(t('transferGoogleImport')) + '</h2>' +
-          '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" onclick="closeMigrationPreview()">' + dialogIcon('close') + '</button>' +
+          '<h2 data-i18n="transferGoogleImport">' + escapeHTML(t('transferGoogleImport')) + '</h2>' +
+          '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" data-i18n-aria-label="transferCloseDialog" data-dialog-dismiss onclick="closeMigrationPreview()">' + dialogIcon('close') + '</button>' +
         '</div>' +
         '<div class="modal-body">' +
-          '<p style="margin-bottom: 15px; color: var(--text-secondary);">' + escapeHTML(t('transferMigrationConfirm', { count: parsedSecrets.length })) + '</p>' +
-          '<div class="migration-preview-list" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-primary); border-radius: 8px; margin-bottom: 15px;">' +
+          '<p data-i18n="transferMigrationConfirm" data-i18n-params="' + escapeHTML(JSON.stringify({ count: parsedSecrets.length })) + '" style="margin-bottom: 15px; color: var(--text-secondary);">' + escapeHTML(t('transferMigrationConfirm', { count: parsedSecrets.length })) + '</p>' +
+          '<div class="migration-preview-list dialog-transfer-list">' +
             parsedSecrets.map(function(s, i) {
               return '<div class="migration-preview-item" style="padding: 12px; border-bottom: 1px solid var(--border-primary); display: flex; align-items: center; gap: 10px;">' +
                 '<input type="checkbox" id="migrate-' + i + '" checked style="width: 18px; height: 18px;">' +
                 '<div style="flex: 1; min-width: 0;">' +
-                  '<div style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHTML(googleMigrationSavedServiceName(s)) + '</div>' +
+                  '<div' + (googleMigrationEntryNames(s).serviceName ? '' : ' data-i18n="transferImportedKey"') + ' style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHTML(googleMigrationSavedServiceName(s)) + '</div>' +
                   '<div style="font-size: var(--dialog-caption-size); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHTML(s.name || '') + '</div>' +
                 '</div>' +
-                '<span style="font-size: var(--dialog-caption-size); padding: 2px 6px; background: var(--bg-tertiary); border-radius: 4px; color: var(--text-tertiary);">' + escapeHTML(s.type || 'TOTP') + '</span>' +
+                '<span class="dialog-token-chip">' + escapeHTML(s.type || 'TOTP') + '</span>' +
               '</div>';
             }).join('') +
           '</div>' +
           '<div style="display: flex; gap: 10px;">' +
-            '<button class="btn btn-secondary" style="flex: 1;" onclick="closeMigrationPreview()">' + escapeHTML(t('cancel')) + '</button>' +
-            '<button class="btn btn-primary" style="flex: 1;" onclick="confirmGoogleMigration()">' + escapeHTML(t('transferImportSelected')) + '</button>' +
+            '<button class="btn btn-secondary" style="flex: 1;" data-i18n="cancel" data-dialog-dismiss onclick="closeMigrationPreview()">' + escapeHTML(t('cancel')) + '</button>' +
+            '<button class="btn btn-primary" style="flex: 1;" data-i18n="transferImportSelected" onclick="confirmGoogleMigration()">' + escapeHTML(t('transferImportSelected')) + '</button>' +
           '</div>' +
         '</div>';
 
@@ -755,7 +765,7 @@ export function getGoogleMigrationCode() {
       window.pendingMigrationSecrets = parsedSecrets;
 
       revealGoogleMigrationModal(modal);
-      if (!refreshOnly) disableBodyScroll();
+      disableBodyScroll();
     }
 
     /**
@@ -794,7 +804,7 @@ export function getGoogleMigrationCode() {
       content.innerHTML =
         '<div class="modal-header">' +
           '<h2>' + escapeHTML(t('transferImportResult')) + '</h2>' +
-          '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" onclick="closeImportResultModal()">' + dialogIcon('close') + '</button>' +
+          '<button class="close-btn" type="button" aria-label="' + escapeHTML(t('transferCloseDialog')) + '" data-dialog-dismiss onclick="closeImportResultModal()">' + dialogIcon('close') + '</button>' +
         '</div>' +
         '<div class="modal-body">' +
           '<div style="text-align: center; margin-bottom: 20px;">' +
@@ -804,12 +814,12 @@ export function getGoogleMigrationCode() {
               escapeHTML(t('transferFailedLabel')) + '<span style="color: var(--dialog-danger); font-weight: bold;">' + failCount + '</span>' + escapeHTML(t('transferCountUnit')) +
             '</div>' +
           '</div>' +
-          '<div style="background: var(--bg-secondary); border-radius: 8px; padding: 15px; margin-bottom: 15px;">' +
+          '<div class="dialog-transfer-summary">' +
             '<div style="font-weight: 600; margin-bottom: 10px; color: var(--dialog-danger);">' + escapeHTML(t('transferFailureDetails')) + '</div>' +
             '<div style="font-size: var(--dialog-caption-size); color: var(--text-secondary); white-space: pre-wrap; line-height: 1.6;">' + escapeHTML(localizedDetails) + '</div>' +
           '</div>' +
           '<div class="dialog-result-actions">' +
-            '<button class="btn btn-primary" onclick="closeImportResultModal()">' + escapeHTML(t('ok')) + '</button>' +
+            '<button class="btn btn-primary" data-dialog-dismiss onclick="closeImportResultModal()">' + escapeHTML(t('ok')) + '</button>' +
           '</div>' +
         '</div>';
 
@@ -916,7 +926,24 @@ export function getGoogleMigrationCode() {
       const results = [];
       const chunks = splitGoogleMigrationImportItems(items, GOOGLE_MIGRATION_IMPORT_CHUNK_SIZE);
 
+      const sessionGeneration = typeof secretSessionGeneration === 'number' ? secretSessionGeneration : null;
+      const isSessionStale = function() {
+        return sessionGeneration !== null && typeof isSecretSessionCurrent === 'function' && !isSecretSessionCurrent(sessionGeneration);
+      };
+
       for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+        if (isSessionStale()) {
+          throw createGoogleMigrationImportError(t('loginExpired'), {
+            partialSuccessCount: successCount,
+            partialFailCount: failCount,
+            partialQueuedCount: queuedCount,
+            processedItems: successCount + failCount + queuedCount,
+            results: results.slice(),
+            chunkIndex: chunkIndex + 1,
+            chunkCount: chunks.length,
+            authExpired: true
+          });
+        }
         const chunk = chunks[chunkIndex];
         const startIndex = chunkIndex * GOOGLE_MIGRATION_IMPORT_CHUNK_SIZE;
         // Covers the response body too. The server may still save a batch whose
@@ -937,8 +964,34 @@ export function getGoogleMigrationCode() {
             signal: controller.signal
           });
 
+          if (isSessionStale()) {
+            throw createGoogleMigrationImportError(t('loginExpired'), {
+              partialSuccessCount: successCount,
+              partialFailCount: failCount,
+              partialQueuedCount: queuedCount,
+              processedItems: successCount + failCount + queuedCount,
+              results: results.slice(),
+              chunkIndex: chunkIndex + 1,
+              chunkCount: chunks.length,
+              authExpired: true
+            });
+          }
+
           if (response.ok) {
             const result = await response.json();
+
+            if (isSessionStale()) {
+              throw createGoogleMigrationImportError(t('loginExpired'), {
+                partialSuccessCount: successCount,
+                partialFailCount: failCount,
+                partialQueuedCount: queuedCount,
+                processedItems: successCount + failCount + queuedCount,
+                results: results.slice(),
+                chunkIndex: chunkIndex + 1,
+                chunkCount: chunks.length,
+                authExpired: true
+              });
+            }
 
             // 离线时 Service Worker 只把这一片放进本机队列（202），联网后才真正导入
             if (result && result.queued && result.offline) {
@@ -961,6 +1014,26 @@ export function getGoogleMigrationCode() {
             }
 
             continue;
+          }
+
+          if (response.status === 401 || response.status === 403) {
+            if (typeof handleUnauthorized === 'function') {
+              if (sessionGeneration !== null) {
+                handleUnauthorized(sessionGeneration);
+              } else {
+                handleUnauthorized();
+              }
+            }
+            throw createGoogleMigrationImportError(t('transferBatchFailed', { index: (chunkIndex + 1), count: chunks.length, error: await readGoogleMigrationImportErrorMessage(response) }), {
+              partialSuccessCount: successCount,
+              partialFailCount: failCount,
+              partialQueuedCount: queuedCount,
+              processedItems: successCount + failCount + queuedCount,
+              results: results.slice(),
+              chunkIndex: chunkIndex + 1,
+              chunkCount: chunks.length,
+              authExpired: true
+            });
           }
 
           if (response.status === 429) {
@@ -996,6 +1069,9 @@ export function getGoogleMigrationCode() {
           });
 
         } catch (error) {
+          if (error && error.authExpired) {
+            throw error;
+          }
           throw createGoogleMigrationImportError(
             error instanceof Error && !controller.signal.aborted
               ? error.message
@@ -1114,6 +1190,9 @@ export function getGoogleMigrationCode() {
         }
       } catch (error) {
         console.error('Google 迁移批量导入出错:', error);
+        if (error && error.authExpired) {
+          return;
+        }
         const partialSuccessCount = typeof error?.partialSuccessCount === 'number' ? error.partialSuccessCount : 0;
         const partialFailCount = typeof error?.partialFailCount === 'number' ? error.partialFailCount : 0;
         const processedItems = Math.min(
@@ -1154,7 +1233,7 @@ export function getGoogleMigrationCode() {
           } else {
             showCenterToast('❌', t('transferMigrationInterrupted', { remaining: remainingSecrets.length, error: error.message }));
           }
-          if (canContinue) showGoogleMigrationPreview(remainingSecrets);
+          if (canContinue && !error?.authExpired) showGoogleMigrationPreview(remainingSecrets);
         } else if (aggregateSuccess > 0 || aggregateFail > 0) {
           // 没有剩余可续传、但本轮或之前已有实际处理结果：汇总展示，清空续传状态
           if (ownsPendingState()) {
@@ -1174,7 +1253,7 @@ export function getGoogleMigrationCode() {
           // 首轮未产生任何结果就失败：重新打开预览，让用户整批重试
           // （showGoogleMigrationPreview 会把 selectedSecrets 写回 window.pendingMigrationSecrets）
           showCenterToast('❌', t('transferImportFailed') + error.message);
-          if (ownsPendingState()) showGoogleMigrationPreview(selectedSecrets);
+          if (ownsPendingState() && !error?.authExpired) showGoogleMigrationPreview(selectedSecrets);
         }
       } finally {
         googleMigrationImportInProgress = false;
